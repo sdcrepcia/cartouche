@@ -12,12 +12,8 @@ name: release-please
 # or the µCity source archive that GPL-3.0 section 6 requires next to each release.
 
 on:
-  push:
-    branches: [main]
-  # Manual re-run, for when the push-triggered run failed or was missed. NOT an unconditional
-  # dry-run: with no merged release PR waiting, release_created stays false and nothing is packaged.
-  # But if a release PR was already merged and its run did not complete, a dispatch legitimately
-  # finishes the job — tag, Release and assets. That is the intended recovery path.
+  # Disabled automatic runs on every push to main to prevent repeated release-please failures
+  # and notifications. Run manually only when a release is intentionally needed.
   workflow_dispatch:
 
 permissions:
