@@ -3,16 +3,25 @@ import { useRef, type ButtonHTMLAttributes } from 'react';
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'type'> & { accept?: string; multiple?: boolean; onFiles: (files: File[]) => void };
 
 /**
- * A button that opens the file picker: a real button (keyboard, screen readers, the pad), its input hidden beside it
- * (an input inside a label or button is a control inside a control). aria-disabled also disables the picker.
+ * Keep the native file input directly over the styled button. Some Android TV
+ * browsers refuse to open a picker when a hidden input is activated with click().
  */
 export function FileButton({ accept, multiple, onFiles, ...button }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const disabled = !!button['aria-disabled'];
   return (
-    <>
-      <button type="button" {...button} onClick={() => input.current?.click()} />
-      <input ref={input} type="file" accept={accept} multiple={multiple} className="sr" tabIndex={-1} aria-hidden="true" disabled={!!button['aria-disabled']}
-        onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) onFiles(files); }} />
-    </>
+    <span style={{ position: 'relative', display: 'inline-flex', maxWidth: '100%' }}>
+      <button type="button" {...button} tabIndex={-1} aria-hidden="true" />
+      <input
+        ref={input}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        aria-label={typeof button['aria-label'] === 'string' ? button['aria-label'] : 'Choose file'}
+        disabled={disabled}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+        onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) onFiles(files); }}
+      />
+    </span>
   );
 }
