@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, tv-remote-input]
   pull_request:
   # release-please.yml runs the whole suite on a released commit before packaging it.
   workflow_call:

@@ -568,6 +568,20 @@ function Player({ game }: { game: GameEntry }) {
   useEffect(() => {
     // By physical key: Select (Shift) held doesn't turn the 1 bound to A into a '!' that matches nothing.
     const buttonOf = (e: KeyboardEvent) => {
+      // Android TV / Google TV remote key codes. Some TV browsers expose remote
+      // buttons through keyCode/which rather than the usual keyboard key/code.
+      const tvRemoteButtons: Record<number, number> = {
+        19: BUTTON_NUMBERS.Up,       // DPAD_UP
+        20: BUTTON_NUMBERS.Down,     // DPAD_DOWN
+        21: BUTTON_NUMBERS.Left,     // DPAD_LEFT
+        22: BUTTON_NUMBERS.Right,    // DPAD_RIGHT
+        23: BUTTON_NUMBERS.A,        // DPAD_CENTER / OK
+        66: BUTTON_NUMBERS.A,        // ENTER / OK
+        33: BUTTON_NUMBERS.Start,    // Channel Up
+        34: BUTTON_NUMBERS.B,        // Channel Down
+      };
+      const remoteButton = tvRemoteButtons[e.keyCode || e.which];
+      if (remoteButton !== undefined) return remoteButton;
       for (const [b, k] of Object.entries(keybindings)) if (isKey(k, e)) return BUTTON_NUMBERS[b];
       return undefined;
     };
